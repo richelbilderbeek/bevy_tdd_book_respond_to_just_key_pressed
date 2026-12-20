@@ -43,7 +43,7 @@ fn respond_to_keyboard(
     input: Res<ButtonInput<KeyCode>>,
 ) {
     if input.just_pressed(KeyCode::Space) {
-        let mut player_position = query.single_mut();
+        let mut player_position = query.single_mut().unwrap();
         // Do something
         player_position.translation.y += 16.0;
     }
@@ -61,7 +61,7 @@ fn get_player_position(app: &mut App) -> Vec2 {
     // else this assert goes off.
     assert_eq!(count_n_players(app), 1);
     let mut query = app.world_mut().query::<(&Transform, &Player)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     transform.translation.xy()
 }
 
@@ -77,7 +77,7 @@ mod tests {
 
     #[test]
     fn test_can_create_app() {
-        create_app();
+        let _app = create_app();
     }
 
     #[test]
@@ -105,10 +105,11 @@ mod tests {
 
         // Press the Enter button, thanks kristoff3r
         app.world_mut()
-            .send_event(bevy::input::keyboard::KeyboardInput {
+            .write_message(bevy::input::keyboard::KeyboardInput {
                 key_code: KeyCode::Space,
                 logical_key: Key::Space,
                 state: bevy::input::ButtonState::Pressed,
+                text: None,
                 window: Entity::PLACEHOLDER,
                 repeat: false,
             });
